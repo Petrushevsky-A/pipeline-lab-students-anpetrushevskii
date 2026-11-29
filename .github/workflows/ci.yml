@@ -34,3 +34,9 @@ jobs:
           docker build --build-arg APP_VERSION=${{ github.sha }} \
             -t ghcr.io/petrushevsky-a/pipeline-lab:${{ github.sha }} app
 
+      - name: Scan image with Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ghcr.io/petrushevsky-a/pipeline-lab:${{ github.sha }}
+          severity: CRITICAL
+          exit-code: "1"
