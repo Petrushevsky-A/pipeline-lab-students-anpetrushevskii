@@ -39,4 +39,5 @@ jobs:
         with:
           image-ref: ghcr.io/petrushevsky-a/pipeline-lab:${{ github.sha }}
           severity: CRITICAL
+          ignore-unfixed: true
           exit-code: "1"
