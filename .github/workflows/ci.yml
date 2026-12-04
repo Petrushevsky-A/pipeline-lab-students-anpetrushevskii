@@ -44,7 +44,7 @@ jobs:
         with:
           images: ghcr.io/petrushevsky-a/pipeline-lab
           tags: |
-            type=sha,format=long,prefix=sha
+            type=sha,format=long,prefix=sha-
             type=semver,pattern={{version}}
             # latest — только на ветке по умолчанию (main); на прогоне по тегу
             # это условие ложно и latest не проставляется
@@ -64,7 +64,7 @@ jobs:
       - name: Scan image with Trivy
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: ghcr.io/petrushevsky-a/pipeline-lab@${{ steps.build.outputs.digest }}
+          image-ref: ghcr.io/petrushevsky-a/pipeline-lab:sha-${{ github.sha }}
           severity: CRITICAL
           ignore-unfixed: true
           exit-code: "1"
