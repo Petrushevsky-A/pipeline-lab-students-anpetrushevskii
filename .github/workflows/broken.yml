@@ -1,7 +1,7 @@
 # СЛОМАННЫЙ workflow для задания lesson2/task04.
 # Здесь спрятаны ТРИ ошибки. Workflow не запустится / не допушит образ.
 # Найдите и исправьте все три — подсказок нет, логи GitHub Actions помогут.
-name: ci
+name: ci-broken
 
 on:
   push:
@@ -12,7 +12,7 @@ permissions:
   packages: write
 
 env:
-  IMAGE: ghcr.io/${{ github.repository_owner }}/DEMO-APP
+  IMAGE: ghcr.io/petrushevsky-a/demo-app
 
 jobs:
   lint-test:
