@@ -50,6 +50,21 @@ jobs:
             # это условие ложно и latest не проставляется
             type=raw,value=latest,enable={{is_default_branch}}
 
+        
+      - name: Pull pushed image for scanning
+        run: |
+          IMAGE="ghcr.io/petrushevsky-a/pipeline-lab:${{ github.sha }}"
+          for attempt in 1 2 3 4 5; do
+            if docker pull "$IMAGE"; then
+              echo "Image pulled successfully on attempt $attempt"
+              exit 0
+            fi
+            echo "Pull failed (attempt $attempt/5); waiting for registry propagation..."
+            sleep 10
+          done
+          echo "::error::Could not pull $IMAGE after 5 attempts"
+          exit 1
+
       - name: Build image
         uses: docker/build-push-action@v6
         with:
