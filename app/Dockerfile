@@ -2,6 +2,12 @@
 # чем это грозит, и мы починим его вместе с преподавателем (занятие 1, шаг 4).
 FROM python:3.12
 
+RUN apt-get update \
+    && apt-get install --yes --only-upgrade \
+         openssl openssl-provider-legacy libssl3t64 libssl-dev \
+         libzstd1 libzstd-dev \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
 COPY requirements.txt .
