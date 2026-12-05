@@ -85,3 +85,56 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
+
+
+ smoke:
+    needs: docker
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: ghcr.io/petrushevsky-a/pipeline-lab:sha-${{ github.sha }}
+      EXPECTED_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
+    steps:
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull just-pushed image
+        run: docker pull "$IMAGE"
+
+      - name: Run container
+        run: docker run -d --name smoke -p 8000:8000 "$IMAGE"
+
+      - name: Wait for /health (with retries)
+        run: |
+          ok=0
+          for i in $(seq 1 15); do
+            if curl -fsS http://localhost:8000/health; then
+              ok=1
+              break
+            fi
+            echo "attempt $i: app is not up yet, retrying in 2s"
+            sleep 2
+          done
+          echo
+          if [ "$ok" != "1" ]; then
+            echo "ERROR: /health did not answer 200 in 30s"
+            docker logs smoke
+            exit 1
+          fi
+
+      - name: Check version in /
+        run: |
+          response=$(curl -fsS http://localhost:8000/)
+          echo "$response"
+          if ! echo "$response" | grep -q "$EXPECTED_VERSION"; then
+            echo "ERROR: expected version '$EXPECTED_VERSION' not found in / response"
+            docker logs smoke
+            exit 1
+          fi
+
+      - name: Container logs (debug aid, always)
+        if: always()
+        run: docker logs smoke || true
